@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CoinW Clone</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #0b0b0b;
+            --card-bg: #1a1a1a;
+            --text-primary: #ffffff;
+            --text-secondary: #888888;
+            --accent-color: #6a5acd;
+            /* Purple */
+            --success-color: #2ebd85;
+            /* Green */
+            --danger-color: #f6465d;
+            /* Red */
+            --divider-color: #262626;
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #000;
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        #app-container {
+            width: 100%;
+            max-width: 480px;
+            /* Mobile width simulation */
+            background-color: var(--bg-color);
+            position: relative;
+            overflow-x: hidden;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            padding-bottom: 40px;
+        }
+
+        /* Common Header */
+        .header {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            background-color: var(--bg-color);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            height: 56px;
+        }
+
+        .header-title {
+            flex: 1;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .back-btn {
+            font-size: 20px;
+            cursor: pointer;
+            padding: 8px;
+            margin-left: -8px;
+            color: #fff;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 20px;
+            color: #fff;
+            font-size: 18px;
+        }
+
+        /* Screen visibility */
+        .screen {
+            display: none;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateX(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* 1. Identity Screen */
+        .identity-list {
+            padding: 0 16px;
+        }
+
+        .identity-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 24px 0;
+            /* More spacing */
+            font-size: 14px;
+            border-bottom: 0px solid transparent;
+        }
+
+        .identity-label {
+            color: var(--text-secondary);
+        }
+
+        .identity-value {
+            text-align: right;
+            font-weight: 500;
+        }
+
+        /* 2. Futures History Screen */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--divider-color);
+            padding: 0 16px;
+            margin-top: 8px;
+        }
+
+        .tab {
+            padding: 12px 0;
+            margin-right: 24px;
+            color: var(--text-secondary);
+            font-size: 15px;
+            cursor: pointer;
+            position: relative;
+            font-weight: 500;
+        }
+
+        .tab.active {
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: var(--text-primary);
+            border-radius: 2px;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 20px;
+            padding: 16px;
+            font-size: 13px;
+            color: var(--text-primary);
+            align-items: center;
+            position: relative;
+        }
+
+        .filter-dropdown {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .fa-filter {
+            margin-left: auto;
+            font-size: 14px;
+        }
+
+        .history-list {
+            padding: 0 16px;
+        }
+
+        .history-item {
+            padding: 16px 0;
+            border-bottom: 1px solid var(--divider-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .item-currency {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: #eee;
+        }
+
+        .item-date {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .item-detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .item-desc {
+            color: #bbb;
+            font-size: 14px;
+            line-height: 1.3;
+        }
+
+        .item-amount {
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .item-amount.red {
+            color: var(--danger-color);
+        }
+
+        .item-amount.green {
+            color: var(--success-color);
+        }
+
+
+        /* 3. Withdrawal Screen */
+        .withdrawal-amount-container {
+            text-align: center;
+            padding: 30px 0 40px 0;
+        }
+
+        .withdrawal-amount {
+            font-size: 32px;
+            font-weight: 700;
+            margin-top: 10px;
+        }
+
+        #withdrawal-screen.active {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .withdrawal-details {
+            padding: 0 16px;
+            flex: 1;
+        }
+
+        .bottom-btn-container {
+            padding: 16px;
+            margin-top: auto;
+            margin-bottom: 20px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .detail-label {
+            color: var(--text-secondary);
+            min-width: 100px;
+        }
+
+        .detail-value {
+            text-align: right;
+            word-break: break-all;
+            flex: 1;
+            color: #eee;
+            font-weight: 400;
+        }
+
+        .copy-icon {
+            margin-left: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background-color: #333;
+            color: #ddd;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* 4. Profile Screen */
+        .profile-header {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+        .avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background-color: #ddd;
+            margin-right: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: #555;
+            background: linear-gradient(135deg, #e0e0e0, #ffffff);
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .username {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .user-subtitle {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .verification-badge {
+            display: inline-flex;
+            align-items: center;
+            background-color: rgba(46, 189, 133, 0.15);
+            color: var(--success-color);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .action-grid {
+            display: flex;
+            justify-content: space-between;
+            padding: 24px 16px;
+        }
+
+        .action-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            text-align: center;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .action-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background-color: #2c2c2c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+        }
+
+        .icon-purple {
+            background-color: #6a5acd;
+        }
+
+        .quick-access-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            margin-top: 10px;
+        }
+
+        .quick-access-header span:first-child {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .quick-access-link {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .grid-menu {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            padding: 0 16px;
+        }
+
+        .grid-card {
+            background-color: #1e1e1e;
+            padding: 16px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            /* Centered content as per image */
+            justify-content: center;
+            gap: 12px;
+            position: relative;
+            height: 90px;
+        }
+
+        .card-label {
+            font-size: 12px;
+            color: #ccc;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background-color: #ccff00;
+            color: #000;
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 0 12px 0 12px;
+            font-weight: 700;
+        }
+
+        .footer-logo {
+            text-align: center;
+            padding: 50px 0;
+            color: #444;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="app-container">
+
+        <!-- === SCREEN 1: PROFILE === -->
+        <div id="profile-screen" class="screen active">
+            <div class="header">
+                <i class="fa-solid fa-chevron-left back-btn"></i>
+                <div class="header-title"></div>
+                <div class="header-actions">
+                    <i class="fa-solid fa-headset"></i>
+                    <i class="fa-solid fa-user-plus"></i>
+                    <i class="fa-solid fa-expand"></i>
+                </div>
+            </div>
+
+            <div class="profile-header" onclick="showScreen('identity-screen')">
+                <div class="avatar">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <div class="user-info">
+                    <div class="username">ma***6</div>
+                    <div class="user-subtitle">Perfil y ajustes</div>
+                    <div class="verification-badge">
+                        Verificación de identidad avan... <i class="fa-solid fa-check" style="margin-left: 4px;"></i>
+                    </div>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="color: #666;"></i>
+            </div>
+
+            <div class="action-grid">
+                <div class="action-item">
+                    <div class="action-icon icon-purple">
+                        <i class="fa-solid fa-plus"></i>
+                    </div>
+                    <span>Comprar<br>criptos</span>
+                </div>
+                <div class="action-item">
+                    <div class="action-icon">
+                        <i class="fa-solid fa-location-dot"></i>
+                    </div>
+                    <span>Dirección de<br>retirada</span>
+                </div>
+                <div class="action-item">
+                    <div class="action-icon">
+                        <i class="fa-solid fa-download"></i>
+                    </div>
+                    <span>Deposit</span>
+                </div>
+                <div class="action-item" onclick="showScreen('withdrawal-screen')">
+                    <div class="action-icon">
+                        <i class="fa-solid fa-upload"></i>
+                    </div>
+                    <span>Retirar</span>
+                </div>
+            </div>
+
+            <div class="quick-access-header">
+                <span>Acceso rápido</span>
+                <span class="quick-access-link">Ver todo</span>
+            </div>
+
+            <div class="grid-menu">
+                <div class="grid-card">
+                    <span class="badge" style="background-color: #ccff00;">Hot</span>
+                    <i class="fa-brands fa-google" style="font-size: 24px;"></i>
+                    <span class="card-label">GemW Onchain</span>
+                </div>
+                <div class="grid-card">
+                    <i class="fa-solid fa-shield-halved" style="font-size: 24px; color: #6a5acd;"></i>
+                    <span class="card-label">Plan de Margen de Co...</span>
+                </div>
+                <div class="grid-card">
+                    <!-- Placeholder for cards icon -->
+                    <div
+                        style="width: 24px; height: 32px; background: #333; border-radius: 4px; border: 1px solid #555;">
+                    </div>
+                    <span class="card-label">Caza de cartas</span>
+                </div>
+                <div class="grid-card">
+                    <i class="fa-solid fa-star" style="font-size: 24px; color: #fff;"></i>
+                    <span class="card-label">Centro de Recompensas</span>
+                </div>
+                <div class="grid-card">
+                    <span class="badge" style="background-color: #ccff00;">100%</span>
+                    <i class="fa-solid fa-ring" style="font-size: 24px;"></i>
+                    <span class="card-label">Ganar</span>
+                </div>
+                <div class="grid-card" onclick="showScreen('futures-screen')">
+                    <i class="fa-regular fa-copy" style="font-size: 24px; color: #6a5acd;"></i>
+                    <span class="card-label">Copiar operaciones</span>
+                </div>
+            </div>
+
+            <div class="footer-logo">
+                <div style="font-size: 24px; font-weight: bold; margin-bottom: 4px;">C</div>
+                <div>CoinW</div>
+                <div style="font-size: 10px; color: #666;">Google-10.0.90</div>
+            </div>
+        </div>
+
+        <!-- === SCREEN 2: IDENTITY === -->
+        <div id="identity-screen" class="screen">
+            <div class="header">
+                <i class="fa-solid fa-chevron-left back-btn" onclick="showScreen('profile-screen')"></i>
+                <div class="header-title"></div>
+            </div>
+            <div style="padding: 0 16px; margin-bottom: 20px;">
+                <h1 style="font-size: 24px; font-weight: 500;">Información de identidad</h1>
+            </div>
+
+            <div class="identity-list">
+                <div class="identity-item">
+                    <span class="identity-label">Nombre</span>
+                    <span class="identity-value">ATZERI RUTH CARLA</span>
+                </div>
+                <div class="identity-item">
+                    <span class="identity-label">Fecha de nacimiento</span>
+                    <span class="identity-value">1992-07-27</span>
+                </div>
+                <div class="identity-item">
+                    <span class="identity-label">País</span>
+                    <span class="identity-value">Argentina</span>
+                </div>
+                <div class="identity-item">
+                    <span class="identity-label">Doc. de identidad</span>
+                    <span class="identity-value">Verificación de identidad,36****40</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- === SCREEN 3: FUTURES HISTORY === -->
+        <div id="futures-screen" class="screen">
+            <div class="header">
+                <i class="fa-solid fa-chevron-left back-btn" onclick="showScreen('profile-screen')"></i>
+                <div class="header-title">Historial de futuros</div>
+                <div style="width: 24px;"></div> <!-- Spacer -->
+            </div>
+
+            <div class="tabs">
+                <div class="tab">Historial de órdenes</div>
+                <div class="tab active">Movimiento de fondos</div>
+            </div>
+
+            <div class="filter-bar">
+                <div class="filter-dropdown">
+                    Moneda <i class="fa-solid fa-chevron-down" style="font-size: 10px;"></i>
+                </div>
+                <div class="filter-dropdown">
+                    Todo <i class="fa-solid fa-chevron-down" style="font-size: 10px;"></i>
+                </div>
+                <i class="fa-solid fa-filter"></i>
+            </div>
+
+            <div class="history-list">
+                <!-- Item 1 -->
+                <div class="history-item">
+                    <div class="item-currency">USDT</div>
+                    <div class="item-date">2026-02-16 00:37:53</div>
+                    <div class="item-detail-row">
+                        <span class="item-desc">USDT<br>Transferencia</span>
+                        <span class="item-amount red">-21.5801</span>
+                    </div>
+                </div>
+                <!-- Item 2 -->
+                <div class="history-item">
+                    <div class="item-currency">USDT</div>
+                    <div class="item-date">2026-02-15 11:36:43</div>
+                    <div class="item-detail-row">
+                        <span class="item-desc">ETHUSDT Perpetuo<br>Ingresos del super bono</span>
+                        <span class="item-amount green">+32.7741</span>
+                    </div>
+                </div>
+                <!-- Item 3 -->
+                <div class="history-item">
+                    <div class="item-currency">USDT</div>
+                    <div class="item-date">2026-02-14 12:12:37</div>
+                    <div class="item-detail-row">
+                        <span class="item-desc">USDT<br>Transferencia</span>
+                        <span class="item-amount red">-5.0163</span>
+                    </div>
+                </div>
+                <!-- Item 4 -->
+                <div class="history-item">
+                    <div class="item-currency">USDT</div>
+                    <div class="item-date">2026-02-14 10:03:14</div>
+                    <div class="item-detail-row">
+                        <span class="item-desc">BTCUSDT Perpetuo<br>Cargo por servicio</span>
+                        <span class="item-amount red">-0.0416</span>
+                    </div>
+                </div>
+                <!-- Item 5 -->
+                <div class="history-item">
+                    <div class="item-currency">USDT</div>
+                    <div class="item-date">2026-02-14 10:03:14</div>
+                    <div class="item-detail-row">
+                        <span class="item-desc">BTCUSDT Perpetuo<br>Cerrar</span>
+                        <span class="item-amount green">+0.0997</span>
+                    </div>
+                </div>
+                <!-- Item 6 -->
+                <div class="history-item">
+                    <div class="item-currency">USDT</div>
+                    <div class="item-date">2026-02-14 10:02:41</div>
+                    <div class="item-detail-row">
+                        <span class="item-desc">BTCUSDT Perpetuo<br>Cargo por servicio</span>
+                        <span class="item-amount red">-0.0417</span>
+                    </div>
+                </div>
+                <!-- Item 7 -->
+                <div class="history-item">
+                    <div class="item-currency">USDT</div>
+                    <div class="item-date">2026-02-14 10:00:50</div>
+                    <div class="item-detail-row">
+                        <span class="item-desc">...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- === SCREEN 4: WITHDRAWAL === -->
+        <div id="withdrawal-screen" class="screen">
+            <div class="header">
+                <i class="fa-solid fa-chevron-left back-btn" onclick="showScreen('profile-screen')"></i>
+                <div class="header-title">Retirada</div>
+                <div style="width: 24px;"></div>
+            </div>
+
+            <div class="withdrawal-amount-container">
+                <div style="color: #aaa; font-size: 14px; margin-bottom: 8px;">Amount</div>
+                <div class="withdrawal-amount">-21.5801 USDT</div>
+            </div>
+
+            <div class="withdrawal-details">
+                <div class="detail-row">
+                    <span class="detail-label">Red</span>
+                    <span class="detail-value">BSC</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Status</span>
+                    <span class="detail-value">Successful</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Dirección de retirada</span>
+                    <span class="detail-value">0x0F6EBF225366F693EC66<br>99A561c794bcE860A579</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Red</span>
+                    <span class="detail-value">BSC</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Fee</span>
+                    <span class="detail-value">-0.1</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Transaction ID</span>
+                    <span class="detail-value" style="display: flex; flex-direction: column; align-items: flex-end;">
+                        <span style="text-decoration: underline;">0xfd329ccadb1b9ded1092dfa690fb0e</span>
+                        <span style="text-decoration: underline;">03f52ac2702afb10629817ec1dbe4019</span>
+                        <span style="text-decoration: underline;">36 <i class="fa-regular fa-copy copy-icon"
+                                style="color: #fff; text-decoration: none;"></i></span>
+                    </span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Hora de solicitud</span>
+                    <span class="detail-value">2026-02-16 00:37:53</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Hora de finalización</span>
+                    <span class="detail-value">2026-02-16 00:41:21</span>
+                </div>
+            </div>
+
+            <div class="bottom-btn-container">
+                <button class="btn-primary">Copy trading ID</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function showScreen(screenId) {
+            // Hide all screens
+            const screens = document.querySelectorAll('.screen');
+            screens.forEach(screen => {
+                screen.classList.remove('active');
+                screen.style.display = 'none';
+            });
+
+            // Show target screen
+            const target = document.getElementById(screenId);
+            if (target) {
+                target.style.display = 'block';
+                // Small timeout to allow display:block to apply before adding active class for animation
+                setTimeout(() => {
+                    target.classList.add('active');
+                }, 10);
+
+                // Scroll to top
+                window.scrollTo(0, 0);
+            }
+        }
+
+        // Initialize - ensure only profile is shown first (though CSS handles it, this is safe)
+        document.addEventListener('DOMContentLoaded', () => {
+            showScreen('profile-screen');
+        });
+
+        // Mock copy function
+        const copyButtons = document.querySelectorAll('.fa-copy, .btn-primary');
+        copyButtons.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation(); // Prevent navigation if inside a clickable row
+                alert('Copiado al portapapeles');
+            });
+        });
+    </script>
+</body>
+
+</html>
